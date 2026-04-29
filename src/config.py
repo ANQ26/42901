@@ -125,6 +125,47 @@ class FederatedConfig(BaseModel):
     enable_secure_aggregation: bool = Field(default=True)
 
 
+class MainLoopConfig(BaseModel):
+    tick_interval: float = Field(default=0.01, ge=0.001, le=1.0)
+    enable_vision_task: bool = Field(default=True)
+    enable_audio_task: bool = Field(default=True)
+    enable_health_task: bool = Field(default=True)
+    enable_conversation_task: bool = Field(default=True)
+    enable_federated_task: bool = Field(default=False)
+    health_report_interval: float = Field(default=300.0, ge=60.0)
+    daily_check_in_enabled: bool = Field(default=True)
+    daily_check_in_time: str = Field(default="08:00")
+    max_consecutive_errors: int = Field(default=10)
+    error_cooldown_seconds: float = Field(default=5.0)
+    enable_performance_monitoring: bool = Field(default=True)
+    performance_report_interval: float = Field(default=60.0)
+
+
+class TaskSchedulerConfig(BaseModel):
+    max_concurrent_tasks: int = Field(default=4, ge=1, le=16)
+    task_timeout_seconds: float = Field(default=30.0, ge=1.0)
+    enable_task_priority: bool = Field(default=True)
+    queue_size: int = Field(default=100)
+    enable_coroutine_tasks: bool = Field(default=True)
+
+
+class ValidationConfig(BaseModel):
+    enable_input_validation: bool = Field(default=True)
+    enable_output_validation: bool = Field(default=True)
+    max_message_length: int = Field(default=10000)
+    max_image_dimension: int = Field(default=4096)
+    min_confidence_threshold: float = Field(default=0.1, ge=0.0, le=1.0)
+    max_frame_rate: int = Field(default=60)
+
+
+class ThreadSafetyConfig(BaseModel):
+    enable_lock_timeout: bool = Field(default=True)
+    lock_timeout_seconds: float = Field(default=5.0)
+    enable_deadlock_detection: bool = Field(default=True)
+    deadlock_check_interval: float = Field(default=10.0)
+    max_thread_count: int = Field(default=32)
+
+
 class SystemConfig(BaseModel):
     log_level: str = Field(default="INFO")
     log_format: str = Field(default="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>")
@@ -138,6 +179,11 @@ class SystemConfig(BaseModel):
     max_concurrent_connections: int = Field(default=10)
     enable_auto_start: bool = Field(default=False)
     hardware_platform: Literal["rpi4", "rpi5", "jetson_nano", "jetson_orin", "x86"] = Field(default="x86")
+    
+    main_loop: MainLoopConfig = Field(default_factory=MainLoopConfig)
+    task_scheduler: TaskSchedulerConfig = Field(default_factory=TaskSchedulerConfig)
+    validation: ValidationConfig = Field(default_factory=ValidationConfig)
+    thread_safety: ThreadSafetyConfig = Field(default_factory=ThreadSafetyConfig)
     
     model: ModelConfig = Field(default_factory=ModelConfig)
     vision: VisionConfig = Field(default_factory=VisionConfig)
